@@ -43,6 +43,26 @@ for (const s of strips) {
 await writeFile(`src/data/banner-strips.json`, JSON.stringify(manifest, null, 2) + '\n');
 console.log(manifest);
 
+// Imagem de partilha (WhatsApp, Facebook, etc.): 1200×630 em JPEG, com as cinco
+// tiras desencontradas sobre carvão, o mesmo brilho quente e o desvanecimento da Homepage.
+const OG = { width: 1200, height: 630, file: 'public/images/home/og-home.jpg' };
+{
+  const stripH = 480, gap = 14, offsets = [40, 0, 28, 10, 48];
+  const stripW = Math.round(stripH * ASPECT);
+  const totalW = stripW * strips.length + gap * (strips.length - 1);
+  const x0 = Math.round((OG.width - totalW) / 2);
+  const fade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${stripW}" height="${stripH}"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#f)"/></svg>`);
+  const layers = [];
+  for (const [index, s] of strips.entries()) {
+    const tile = await sharp(`${OUT}/${s.id}.webp`).resize(stripW, stripH, { fit: 'cover', position: 'attention' })
+      .composite([{ input: fade, blend: 'dest-in' }]).png().toBuffer();
+    layers.push({ input: tile, left: x0 + index * (stripW + gap), top: 42 + offsets[index] });
+  }
+  const glow = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${OG.width}" height="${OG.height}"><defs><radialGradient id="g" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#5a3d1c" stop-opacity=".55"/><stop offset="1" stop-color="#101112" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="#101112"/><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+  await sharp(glow).composite(layers).flatten({ background: '#101112' }).jpeg({ quality: 82, mozjpeg: true }).toFile(OG.file);
+  console.log('og', OG.file);
+}
+
 // Obras da Homepage abaixo do banner (mosaico e Explorar): versão 2× a partir dos
 // originais privados. As variantes da Galeria em images/artworks/ não são tocadas.
 const HOME_WORKS = ['digital-05', 'digital-09', 'children-19', 'children-17', 'watercolour-19', 'children-14', 'watercolour-18', 'digital-15'];
