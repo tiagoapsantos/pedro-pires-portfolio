@@ -2,7 +2,7 @@
 // em assets/banner-source/ (ignoradas pelo Git). As fontes nunca são alteradas.
 // Uso: node scripts/prepare-banner.mjs
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const SOURCE = 'assets/banner-source';
@@ -42,3 +42,25 @@ for (const s of strips) {
 }
 await writeFile(`src/data/banner-strips.json`, JSON.stringify(manifest, null, 2) + '\n');
 console.log(manifest);
+
+// Obras da Homepage abaixo do banner (mosaico e Explorar): versão 2× a partir dos
+// originais privados. As variantes da Galeria em images/artworks/ não são tocadas.
+const HOME_WORKS = ['digital-05', 'digital-09', 'children-19', 'children-17', 'watercolour-19', 'children-14', 'watercolour-18', 'digital-15'];
+const HOME_OUT = 'public/images/home/works';
+const sources = JSON.parse(await readFile('assets/artwork-sources.json', 'utf8'));
+await mkdir(HOME_OUT, { recursive: true });
+const homeWorks = {};
+for (const id of HOME_WORKS) {
+  const entry = sources.find(item => item.id === id);
+  const meta = await sharp(entry.source).metadata();
+  const bigW = meta.width * UPSCALE;
+  await sharp(entry.source)
+    .rotate()
+    .resize({ width: bigW, kernel: 'lanczos3' })
+    .sharpen({ sigma: 0.8, m1: 0.6, m2: 1.2 })
+    .webp({ quality: 84 }) // o Sharp remove EXIF e restantes metadados por omissão
+    .toFile(`${HOME_OUT}/${id}.webp`);
+  homeWorks[id] = { src: `/images/home/works/${id}.webp`, width: bigW };
+}
+await writeFile('src/data/home-works.json', JSON.stringify(homeWorks, null, 2) + '\n');
+console.log(homeWorks);

@@ -4,6 +4,7 @@ import { artworks, categories } from '../data/artworks';
 import { href, t, labels } from '../data/site';
 import type { Locale } from '../data/site';
 import bannerStrips from '../data/banner-strips.json';
+import homeWorks from '../data/home-works.json';
 const { locale } = Astro.props as { locale: Locale };
 const base = import.meta.env.BASE_URL;
 const work = (id: string) => artworks.find(item => item.id === id)!;
@@ -33,7 +34,7 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
 <div class="home-editorial wrap"><span>{t(locale, 'ILUSTRAÇÃO · PERSONAGENS · NARRATIVA VISUAL', 'ILLUSTRATION · CHARACTERS · VISUAL STORYTELLING')}</span></div>
 <section class="home-work wrap" aria-labelledby="home-selection" style={mosaicStyles}>
   <h2 id="home-selection" class="sr-only">{t(locale, 'Selecção de ilustrações', 'Selected illustrations')}</h2>
-  <Gallery locale={locale} featured selection={mosaicArtworks} imageSizes={{ 'children-19': '(max-width:600px) 100vw, 38vw', 'children-17': '(max-width:600px) 100vw, 38vw', 'watercolour-19': '(max-width:600px) 100vw, 28vw' }}/>
+  <Gallery locale={locale} featured selection={mosaicArtworks} extraSources={homeWorks}imageSizes={{ 'digital-05': '(max-width:600px) 100vw, 45vw', 'digital-09': '(max-width:600px) 100vw, 45vw', 'children-19': '(max-width:600px) 100vw, 38vw', 'children-17': '(max-width:600px) 100vw, 38vw', 'watercolour-19': '(max-width:600px) 100vw, 28vw' }}/>
 </section>
 <section class="home-explore wrap" aria-labelledby="home-explore-title">
   <div class="section-heading">
@@ -42,7 +43,7 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
   </div>
   <div class="explore-grid">
     {explore.map(({ category, artwork }) => <a class="explore-link" href={href(locale, 'portfolio', base) + '#' + category.id}>
-      <img src={base + artwork.image!.thumbnail!.replace(/^\//, '')} srcset={`${base + artwork.image!.thumbnail!.replace(/^\//, '')} ${artwork.image!.thumbnailWidth}w, ${base + artwork.image!.src.replace(/^\//, '')} ${artwork.image!.width}w`} sizes="(max-width:600px) 100vw, 33vw" width={artwork.image!.width} height={artwork.image!.height} alt={artwork.image!.alt[locale]} loading="lazy" decoding="async"/>
+      <img src={base + artwork.image!.thumbnail!.replace(/^\//, '')} srcset={`${base + artwork.image!.thumbnail!.replace(/^\//, '')} ${artwork.image!.thumbnailWidth}w, ${base + artwork.image!.src.replace(/^\//, '')} ${artwork.image!.width}w, ${base + homeWorks[artwork.id as keyof typeof homeWorks].src.replace(/^\//, '')} ${homeWorks[artwork.id as keyof typeof homeWorks].width}w`} sizes="(max-width:600px) 100vw, 33vw" width={artwork.image!.width} height={artwork.image!.height} alt={artwork.image!.alt[locale]} loading="lazy" decoding="async"/>
       <span>{category[locale]} <span aria-hidden="true">↗</span></span>
     </a>)}
   </div>
