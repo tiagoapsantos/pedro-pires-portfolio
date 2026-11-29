@@ -3,6 +3,7 @@ import Gallery from '../components/Gallery.astro';
 import { artworks, categories } from '../data/artworks';
 import { href, t, labels } from '../data/site';
 import type { Locale } from '../data/site';
+import bannerStrips from '../data/banner-strips.json';
 const { locale } = Astro.props as { locale: Locale };
 const base = import.meta.env.BASE_URL;
 const work = (id: string) => artworks.find(item => item.id === id)!;
@@ -21,15 +22,18 @@ const explore = [
   { category: categories.find(item => item.id === 'watercolour')!, artwork: work('watercolour-18') },
   { category: categories.find(item => item.id === 'digital')!, artwork: work('digital-15') },
 ];
+const strip = (file: string) => base + 'images/home/strips/' + file;
 ---
 <section class="home-hero wrap" aria-label={t(locale, 'Ilustração e Design', 'Illustration and Design')}>
   <h1 class="sr-only">Pedro Pires — {t(locale, 'Ilustração e Design', 'Illustration and Design')}</h1>
-  <div class="home-main-frame"><img class="home-main-image home-main-source" src={base + 'images/home/panels-2048.webp'} srcset={base + 'images/home/panels-1024.webp 1024w, ' + base + 'images/home/panels-2048.webp 2048w'} sizes="(min-width:1451px) 1523px, (min-width:400px) 105vw, calc(115.32vw - 41.52px)" width="2048" height="1302" alt={t(locale, 'Composição de cinco painéis verticais com personagens ilustradas, sobre fundo preto.', 'Composition of five vertical panels with illustrated characters on a black background.')} loading="eager" fetchpriority="high" decoding="async"/><div class="home-strips" aria-hidden="true">{[1, 2, 3, 4, 5].map(n => <img class:list={['home-main-image', 'home-strip', `home-strip-${n}`]} src={base + 'images/home/panels-1024.webp'} srcset={base + 'images/home/panels-1024.webp 1024w, ' + base + 'images/home/panels-2048.webp 2048w'} sizes="(min-width:1451px) 1523px, (min-width:400px) 105vw, calc(115.32vw - 41.52px)" width="2048" height="1302" alt="" decoding="async"/>)}</div></div>
+  <div class="home-banner" role="img" aria-label={t(locale, 'Cinco tiras verticais com recortes de ilustrações de Pedro Pires: Alice, um gato numa árvore, um retrato fragmentado, um homem em Paris e Drácula.', 'Five vertical strips cropped from illustrations by Pedro Pires: Alice, a cat in a tree, a fragmented portrait, a man in Paris and Dracula.')}>
+    {bannerStrips.map((item, index) => <div class="home-strip"><img src={strip(item.id + '.webp')} srcset={`${strip(item.id + '-sm.webp')} ${item.smWidth}w, ${strip(item.id + '.webp')} ${item.width}w`} sizes="(min-width:1700px) 290px, 18vw" width={item.width} height={item.height} alt="" loading="eager" fetchpriority={index < 2 ? 'high' : 'auto'} decoding="async"/></div>)}
+  </div>
 </section>
 <div class="home-editorial wrap"><span>{t(locale, 'ILUSTRAÇÃO · PERSONAGENS · NARRATIVA VISUAL', 'ILLUSTRATION · CHARACTERS · VISUAL STORYTELLING')}</span></div>
 <section class="home-work wrap" aria-labelledby="home-selection" style={mosaicStyles}>
   <h2 id="home-selection" class="sr-only">{t(locale, 'Selecção de ilustrações', 'Selected illustrations')}</h2>
-  <Gallery locale={locale} featured selection={mosaicArtworks} imageSizes={{ 'children-19': '(max-width:600px) 100vw, 34vw', 'children-17': '(max-width:600px) 100vw, 34vw', 'watercolour-19': '(max-width:600px) 100vw, 25vw' }}/>
+  <Gallery locale={locale} featured selection={mosaicArtworks} imageSizes={{ 'children-19': '(max-width:600px) 100vw, 38vw', 'children-17': '(max-width:600px) 100vw, 38vw', 'watercolour-19': '(max-width:600px) 100vw, 28vw' }}/>
 </section>
 <section class="home-explore wrap" aria-labelledby="home-explore-title">
   <div class="section-heading">
@@ -38,7 +42,7 @@ const explore = [
   </div>
   <div class="explore-grid">
     {explore.map(({ category, artwork }) => <a class="explore-link" href={href(locale, 'portfolio', base) + '#' + category.id}>
-      <img src={base + artwork.image!.thumbnail!.replace(/^\//, '')} srcset={`${base + artwork.image!.thumbnail!.replace(/^\//, '')} ${artwork.image!.thumbnailWidth}w, ${base + artwork.image!.src.replace(/^\//, '')} ${artwork.image!.width}w`} sizes="(max-width:600px) calc(100vw - 36px), (min-width:1360px) 410px, 30vw" width={artwork.image!.width} height={artwork.image!.height} alt={artwork.image!.alt[locale]} loading="lazy" decoding="async"/>
+      <img src={base + artwork.image!.thumbnail!.replace(/^\//, '')} srcset={`${base + artwork.image!.thumbnail!.replace(/^\//, '')} ${artwork.image!.thumbnailWidth}w, ${base + artwork.image!.src.replace(/^\//, '')} ${artwork.image!.width}w`} sizes="(max-width:600px) 100vw, 33vw" width={artwork.image!.width} height={artwork.image!.height} alt={artwork.image!.alt[locale]} loading="lazy" decoding="async"/>
       <span>{category[locale]} <span aria-hidden="true">↗</span></span>
     </a>)}
   </div>
@@ -46,25 +50,28 @@ const explore = [
 
 
 <style>
+  /* Homepage de margem a margem: sem texturas laterais, secções a ocupar a janela inteira. */
+  :global(body[data-page='home']) { background-image: none; }
+  .home-hero { padding-block: clamp(10px, 1.4vw, 24px) clamp(18px, 2vw, 32px); }
+  .home-banner { display: flex; align-items: flex-start; gap: clamp(4px, .9vw, 14px); padding-bottom: 7%; }
+  .home-strip { flex: 1 1 0; min-width: 0; overflow: hidden; box-shadow: 0 18px 40px #0008; }
+  .home-strip img { display: block; width: 100%; height: auto; aspect-ratio: .46; object-fit: cover; }
+  /* Alturas desencontradas, como na composição anterior. */
+  .home-strip:nth-child(1) { margin-top: 7%; }
+  .home-strip:nth-child(2) { margin-top: 0; }
+  .home-strip:nth-child(3) { margin-top: 5%; }
+  .home-strip:nth-child(4) { margin-top: 1.5%; }
+  .home-strip:nth-child(5) { margin-top: 8%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-strip img { transition: transform .6s ease; }
+    .home-strip:hover img { transform: scale(1.015); }
+  }
 
-  .home-editorial { width: min(800px, calc(100% - var(--space) * 2)); display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); padding-block: clamp(16px, 2vw, 28px) clamp(24px, 3vw, 42px); color: #d8b477; font-size: clamp(10px, 1vw, 14px); letter-spacing: .2em; text-align: center; line-height: 1.5; }
+  .home-editorial { width: min(800px, calc(100% - var(--space) * 2)); display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); padding-block: clamp(8px, 1vw, 16px) clamp(24px, 3vw, 42px); color: #d8b477; font-size: clamp(10px, 1vw, 14px); letter-spacing: .2em; text-align: center; line-height: 1.5; }
   .home-editorial::before, .home-editorial::after { content: ''; flex: 1; min-width: 16px; height: 1px; background: #a6844c; opacity: .7; }
-  .home-hero { width: min(1160px, calc(100% - var(--space) * 2)); padding-block: clamp(22px, 3vw, 44px) clamp(22px, 2.2vw, 32px); }
-  /* Compensate only the source image's black side margins; all five panels remain visible. */
-  .home-main-frame { overflow: clip; position: relative; }
-  .home-main-source { opacity: 0; }
-  .home-strips { position: absolute; inset: 0; pointer-events: none; }
-  .home-strip { position: absolute; top: 0; left: 0; }
-  .home-strip-1 { clip-path: polygon(6.4% 16.7%, 21.5% 16.7%, 21.5% 88.6%, 6.4% 89.5%); }
-  .home-strip-2 { clip-path: polygon(22.95% 4.45%, 37.7% 4.45%, 37.7% 76.5%, 22.95% 76.5%);  }
-  .home-strip-3 { clip-path: inset(12% 44% 15% 39%); transform-origin: 47% 48%; transform: rotate(.4deg); }
-  .home-strip-4 { clip-path: polygon(57.1% 10.7%, 74.2% 10.7%, 74.2% 95.3%, 57.1% 94.8%); transform-origin: 65% 54%; transform: rotate(-.4deg); }
-  .home-strip-5 { clip-path: polygon(75.4% 5.7%, 93% 5.7%, 93% 82.5%, 75.4% 81.8%); }
-  .home-main-image { width: 115.315315%; max-width: none; margin-left: -7.432432%; height: auto; object-fit: contain; mask-image: linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent); }
-  .home-work, .home-explore { width: min(1320px, calc(100% - var(--space) * 2)); }
-  /* Justified rows follow the source proportions: two and three. */
+  /* Filas justificadas segundo as proporções originais: duas e três. */
   .home-work :global(.gallery-featured .gallery-grid) {
-    --mosaic-gutter: 4px;
+    --mosaic-gutter: clamp(4px, .9vw, 14px);
     display: flex;
     flex-wrap: wrap;
     gap: var(--mosaic-gutter);
@@ -95,7 +102,9 @@ const explore = [
   .explore-link > span > span { color: #d8b477; }
   .explore-link:hover { color: #d8b477; }
   @media (max-width: 600px) {
-    .home-hero { width: calc(100% - 24px); padding-block: 16px 18px; }
+    .home-hero { padding-block: 10px 14px; }
+    .home-banner { gap: 3px; }
+    .home-strip { box-shadow: none; }
     .home-editorial { font-size: 12px; letter-spacing: .1em; gap: 10px; line-height: 1.6; }
     .home-work :global(.gallery-featured .gallery-grid) { flex-direction: column; }
     .home-work :global(.gallery-featured .artwork-card:nth-child(n)) { flex: none; width: 100%; }

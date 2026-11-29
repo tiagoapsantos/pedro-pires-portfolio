@@ -1,0 +1,32 @@
+[
+  {
+    "id": "alice",
+    "width": 794,
+    "height": 1728,
+    "smWidth": 397
+  },
+  {
+    "id": "gato",
+    "width": 906,
+    "height": 1968,
+    "smWidth": 453
+  },
+  {
+    "id": "retrato",
+    "width": 652,
+    "height": 1418,
+    "smWidth": 326
+  },
+  {
+    "id": "paris",
+    "width": 662,
+    "height": 1440,
+    "smWidth": 331
+  },
+  {
+    "id": "dracula",
+    "width": 704,
+    "height": 1530,
+    "smWidth": 352
+  }
+]
