@@ -1,7 +1,7 @@
 ---
 import Gallery from '../components/Gallery.astro';
 import { artworks, categories } from '../data/artworks';
-import { href, t, labels } from '../data/site';
+import { href, t, labels, email } from '../data/site';
 import type { Locale } from '../data/site';
 import bannerStrips from '../data/banner-strips.json';
 import homeWorks from '../data/home-works.json';
@@ -24,11 +24,17 @@ const explore = [
   { category: categories.find(item => item.id === 'digital')!, artwork: work('digital-15') },
 ];
 const strip = (file: string) => base + 'images/home/strips/' + file;
+// Obra da Galeria de onde cada tira foi recortada (confirmado por comparação de imagem).
+const stripArtwork: Record<string, string> = { alice: 'children-03', gato: 'children-19', retrato: 'watercolour-11', paris: 'watercolour-04', dracula: 'digital-03' };
+const strips = bannerStrips.map(item => {
+  const artwork = work(stripArtwork[item.id]);
+  return { ...item, artwork, category: categories.find(category => category.id === artwork.category)! };
+});
 ---
 <section class="home-hero wrap" aria-label={t(locale, 'Ilustração e Design', 'Illustration and Design')}>
-  <div class="home-banner" role="img" aria-label={t(locale, 'Cinco tiras verticais com recortes de ilustrações de Pedro Pires: Alice, um gato numa árvore, um retrato fragmentado, um homem em Paris e Drácula.', 'Five vertical strips cropped from illustrations by Pedro Pires: Alice, a cat in a tree, a fragmented portrait, a man in Paris and Dracula.')}>
-    {bannerStrips.map((item, index) => <div class="home-strip"><img src={strip(item.id + '.webp')} srcset={`${strip(item.id + '-sm.webp')} ${item.smWidth}w, ${strip(item.id + '.webp')} ${item.width}w`} sizes="(min-width:1700px) 290px, 18vw" width={item.width} height={item.height} alt="" loading="eager" fetchpriority={index < 2 ? 'high' : 'auto'} decoding="async"/></div>)}
-  </div>
+  <ul class="home-banner" aria-label={t(locale, 'Ilustrações em destaque', 'Featured illustrations')}>
+    {strips.map((item, index) => <li class="home-strip"><a href={href(locale, 'portfolio', base) + '#' + item.category.id} aria-label={item.artwork.image!.alt[locale] + ' — ' + t(locale, 'ver ', 'view ') + item.category[locale] + t(locale, ' na galeria', ' in the gallery')}><img src={strip(item.id + '.webp')} srcset={`${strip(item.id + '-sm.webp')} ${item.smWidth}w, ${strip(item.id + '.webp')} ${item.width}w`} sizes="(min-width:1700px) 290px, 18vw" width={item.width} height={item.height} alt="" loading="eager" fetchpriority={index < 2 ? 'high' : 'auto'} decoding="async"/><span class="home-strip-label" aria-hidden="true">{item.category[locale]} ↗</span></a></li>)}
+  </ul>
 </section>
 <section class="home-intro wrap" aria-labelledby="home-title">
   <div class="home-editorial"><span>{t(locale, 'ILUSTRAÇÃO · PERSONAGENS · NARRATIVA VISUAL', 'ILLUSTRATION · CHARACTERS · VISUAL STORYTELLING')}</span></div>
@@ -44,7 +50,10 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
   </div>
 </section>
 <section class="home-work wrap" aria-labelledby="home-selection" style={mosaicStyles}>
-  <h2 id="home-selection" class="sr-only">{t(locale, 'Selecção de ilustrações', 'Selected illustrations')}</h2>
+  <div class="section-heading">
+    <h2 id="home-selection">{t(locale, 'Trabalho seleccionado', 'Selected work')}</h2>
+    <a class="arrow-link" href={href(locale, 'portfolio', base)}>{t(locale, 'Ver tudo', 'View all')} <span aria-hidden="true">↗</span></a>
+  </div>
   <Gallery locale={locale} featured selection={mosaicArtworks} extraSources={homeWorks} imageSizes={{ 'digital-05': '(max-width:600px) 100vw, 45vw', 'digital-09': '(max-width:600px) 100vw, 45vw', 'children-19': '(max-width:600px) 100vw, 38vw', 'children-17': '(max-width:600px) 100vw, 38vw', 'watercolour-19': '(max-width:600px) 100vw, 28vw' }}/>
 </section>
 <section class="home-explore wrap" aria-labelledby="home-explore-title">
@@ -59,6 +68,15 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
     </a>)}
   </div>
 </section>
+<section class="home-contact wrap" aria-labelledby="home-contact-title">
+  <div class="home-contact-band">
+    <h2 id="home-contact-title">{t(locale, 'Tem um projecto? Vamos falar.', 'Have a project? Let’s talk.')}</h2>
+    <div class="home-contact-actions">
+      <a class="home-contact-email" href={'mailto:' + email}>{email}</a>
+      <a class="home-button home-button-primary" href={href(locale, 'contact', base)}>{t(locale, 'Contactar', 'Get in touch')}</a>
+    </div>
+  </div>
+</section>
 
 
 <style>
@@ -66,8 +84,13 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
   :global(body[data-page='home']) { background-image: none; }
   .home-hero { padding-block: clamp(10px, 1.4vw, 24px) clamp(18px, 2vw, 32px); }
   /* O banner cabe no primeiro ecrã: a altura das tiras é limitada pela janela e o recorte centra a imagem. */
-  .home-banner { --gap: clamp(4px, .9vw, 14px); container-type: inline-size; display: flex; align-items: flex-start; gap: var(--gap); }
+  .home-banner { --gap: clamp(4px, .9vw, 14px); container-type: inline-size; display: flex; align-items: flex-start; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
   .home-strip { flex: 1 1 0; min-width: 0; overflow: hidden; box-shadow: 0 18px 40px #0008; }
+  /* Cada tira abre a sua categoria na Galeria. */
+  .home-strip a { position: relative; display: block; color: #f3ead8; text-decoration: none; }
+  .home-strip a:focus-visible { outline: 2px solid #d8b477; outline-offset: -2px; }
+  .home-strip-label { position: absolute; inset: auto 0 0; padding: 32px 12px 12px; background: linear-gradient(transparent, #101112e6); font-size: clamp(11px, .9vw, 13px); letter-spacing: .08em; text-transform: uppercase; opacity: 0; transition: opacity .25s; }
+  .home-strip a:hover .home-strip-label, .home-strip a:focus-visible .home-strip-label { opacity: 1; }
   .home-strip img { display: block; width: 100%; height: clamp(220px, min((100cqi - 4 * var(--gap)) / 5 / .46, 100svh - 440px), 9999px); object-fit: cover; object-position: center 35%; }
   /* Alturas desencontradas, como na composição anterior. */
   .home-strip:nth-child(1) { margin-top: 4cqi; }
@@ -82,7 +105,6 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
 
   .home-editorial { width: min(800px, 100%); margin-inline: auto; display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); padding-block: clamp(8px, 1vw, 16px) clamp(24px, 3vw, 42px); color: #d8b477; font-size: clamp(10px, 1vw, 14px); letter-spacing: .2em; text-align: center; line-height: 1.5; }
   .home-editorial::before, .home-editorial::after { content: ''; flex: 1; min-width: 16px; height: 1px; background: #a6844c; opacity: .7; }
-  /* Filas justificadas segundo as proporções originais: duas e três. */
   .home-intro { padding-bottom: clamp(36px, 5vw, 72px); }
   .home-intro-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 80px); align-items: end; }
   .home-intro h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(48px, 7vw, 112px); line-height: .92; letter-spacing: .01em; text-transform: uppercase; }
@@ -91,7 +113,10 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
   .home-button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid #a6844c; color: inherit; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: background-color .2s, color .2s; }
   .home-button:hover, .home-button:focus-visible { background: #d8b47722; }
   .home-button-primary { background: #d8b477; border-color: #d8b477; color: #101112; }
-  .home-button-primary:hover, .home-button-primary:focus-visible { background: #e6c88f; color: #101112; }  .home-work :global(.gallery-featured .gallery-grid) {
+  .home-button-primary:hover, .home-button-primary:focus-visible { background: #e6c88f; color: #101112; }
+  .home-work .section-heading, .home-explore .section-heading { margin-bottom: 24px; padding-top: 16px; }
+  /* Filas justificadas segundo as proporções originais: duas e três. */
+  .home-work :global(.gallery-featured .gallery-grid) {
     --mosaic-gutter: clamp(4px, .9vw, 14px);
     display: flex;
     flex-wrap: wrap;
@@ -115,14 +140,23 @@ const strip = (file: string) => base + 'images/home/strips/' + file;
   .home-work :global(.artwork-open img) { width: 100%; height: auto; max-height: none; object-fit: contain; }
   .home-work :global(.artwork-open:hover img) { opacity: 1; }
   .home-explore { padding-block: clamp(48px, 6vw, 84px) clamp(56px, 7vw, 100px); }
-  .home-explore .section-heading { margin-bottom: 24px; padding-top: 16px; }
   .explore-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); }
   .explore-link { display: block; min-width: 0; text-decoration: none; }
   .explore-link img { width: 100%; height: auto; }
   .explore-link > span { display: flex; justify-content: space-between; gap: 12px; padding-block: 14px; font-size: 14px; line-height: 1.4; }
   .explore-link > span > span { color: #d8b477; }
   .explore-link:hover { color: #d8b477; }
+  .home-contact { padding-bottom: clamp(56px, 7vw, 100px); }
+  .home-contact-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; padding: clamp(32px, 5vw, 72px); border: 1px solid #a6844c66; background: linear-gradient(135deg, #1c1b19, #141516); }
+  .home-contact h2 { margin: 0; max-width: 14ch; font-family: var(--display); font-weight: 400; font-size: clamp(40px, 5vw, 80px); line-height: .95; text-transform: uppercase; }
+  .home-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+  .home-contact-email { color: #d8b477; font-size: clamp(16px, 1.5vw, 20px); text-underline-offset: 6px; overflow-wrap: anywhere; }
+  .home-contact-email:hover { color: #e6c88f; }
   @media (max-width: 600px) {
+    .home-work .section-heading, .home-explore .section-heading { gap: 16px; }
+    .home-work .section-heading h2 { line-height: 1.4; }
+    .home-strip-label { display: none; }
+    .home-contact-band { padding: 28px 20px; }
     .home-hero { padding-block: 10px 14px; }
     .home-banner { gap: 3px; }
     .home-strip { box-shadow: none; }
