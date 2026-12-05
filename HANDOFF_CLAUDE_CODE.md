@@ -1,14 +1,14 @@
 # Handoff para Claude Code — Pedro Pires
 
-Actualizado em 2026-11-29. As etiquetas **Confirmado**, **Histórico** e **Desconhecido** distinguem o que foi verificado nesta sessão, o que vem de sessões anteriores e o que não foi verificado. Voltar a confirmar o estado antes de agir.
+Actualizado em 2026-12-02. As etiquetas **Confirmado**, **Histórico** e **Desconhecido** distinguem o que foi verificado nesta sessão, o que vem de sessões anteriores e o que não foi verificado. Voltar a confirmar o estado antes de agir.
 
 ## 1. Identificação
 
 - **Confirmado:** Pedro Pires — Illustration and Design, portfolio bilingue PT/EN com 81 ilustrações e navegação por categorias.
-- Caminho: `E:\Projetos\pedro-pires-portfolio`. Existe uma cópia com nome semelhante em `E:\Backup-Tiago\Projetos\pedro-pires-portfolio`; não assumir que são a mesma.
-- Remoto: `https://github.com/tiagoapsantos/pedro-pires-portfolio.git`; branch `main`; HEAD `a229cb2` (`Add new share preview image and warm background with strip fade`), igual a `origin/main` após fetch em 2026-11-29.
+- Caminho: `E:\Backup-Tiago\Projetos\pedro-pires-portfolio`. A pasta principal é `E:\Backup-Tiago`; `E:\Projetos` foi apenas uma pasta de restauro após uma formatação e já não existe (confirmado 2026-12-02).
+- Remoto: `https://github.com/tiagoapsantos/pedro-pires-portfolio.git`; branch `main`; HEAD `9196f2f` (`Add Claude Code handoff document`), igual a `origin/main` após fetch em 2026-12-02. Último commit que mudou o site: `a229cb2`.
 - Website: https://tiagoapsantos.github.io/pedro-pires-portfolio/ . Astro gera `dist/`; `.github/workflows/pages.yml` valida e publica no GitHub Pages com base `/pedro-pires-portfolio/`.
-- Branches locais `redesign/homepage-full-bleed`, `redesign/homepage-sections` e `redesign/share-preview-and-background` estão totalmente incluídos em `main`; podem ser apagados.
+- Nesta pasta só existe o branch `main` (os branches de trabalho antigos ficaram na pasta de restauro e já estavam incluídos em `main`).
 
 ## 2. Arquitectura
 
@@ -31,8 +31,10 @@ Actualizado em 2026-11-29. As etiquetas **Confirmado**, **Histórico** e **Desco
 
 ## 4. Estado actual
 
-- **Confirmado:** árvore limpa excepto três ficheiros não versionados e intencionalmente fora do Git: este handoff, `public/images/home/mockup-right-edge.webp` e `public/images/home/painted-edges.webp` (texturas não usadas). Não os incluir em commits nem apagar sem autorização.
-- **Confirmado:** `npm test` (9/9), `npm run check` (0 erros), `npm run build` e `npm run audit:build` passaram em 2026-11-29; Actions de `a229cb2` concluído com sucesso; Homepage PT/EN verificada online.
+- **Confirmado (2026-12-02):** alterações locais por gravar, mantidas fora do Git por decisão do utilizador: este handoff (modificado), `CLAUDE.md` (novo, instruções do projecto para o Claude Code) e `HANDOFF_CLAUDE_CHAT.md` (novo, para usar no claude.ai sem Claude Code). Não fazer commit destes ficheiros sem pedido.
+- As texturas não usadas `mockup-right-edge.webp` e `painted-edges.webp` não existem nesta pasta; não fazem falta.
+- `node_modules/` não existe nesta pasta: correr `npm.cmd ci` antes da primeira build.
+- **Histórico:** `npm test` (9/9), `npm run check` (0 erros), `npm run build` e `npm run audit:build` passaram em 2026-11-29 na pasta de restauro; Actions de `a229cb2` concluído com sucesso; Homepage PT/EN verificada online. Não voltaram a ser corridos nesta pasta.
 - Verificado visualmente em 1440, 768 e 375 px (PT/EN) durante o redesign. Swipe e Fullscreen continuam testados só com simulação (histórico).
 - `src/data/artworks.ts` ainda exporta `featuredArtworks` (6 obras) e um teste verifica-o, mas a Homepage já não usa essa lista; é uma sobra inofensiva.
 - O WhatsApp e outras redes guardam pré-visualizações em cache; para forçar, usar o Facebook Sharing Debugger («Scrape Again») ou partilhar com `?v=N`.
@@ -41,7 +43,7 @@ Actualizado em 2026-11-29. As etiquetas **Confirmado**, **Histórico** e **Desco
 ## 5. Execução e validação — PowerShell
 
 ```powershell
-Set-Location 'E:\Projetos\pedro-pires-portfolio'
+Set-Location 'E:\Backup-Tiago\Projetos\pedro-pires-portfolio'
 npm.cmd ci
 npm.cmd run dev
 npm.cmd test
@@ -59,18 +61,20 @@ node scripts/prepare-banner.mjs
 
 ## 6. Recursos e privacidade
 
-- **Cópia de segurança (confirmada 2026-11-29):** `F:\Backups\pedro-pires-portfolio\assets-2026-11-29\` no disco externo Elements; 89 ficheiros com hash SHA-256 idêntico à origem. Repetir a cópia (nova pasta datada) quando os assets mudarem.
-- **Só locais (ignorados pelo Git):** `assets/originals/` (82 ficheiros) e `assets/artwork-sources.json` — originais privados das obras; `assets/banner-source/` (6 imagens fornecidas pelo utilizador: `1.webp` a `4.webp`, `6.webp` em uso; `5.png` substituída pelo Drácula). Recomendado ao utilizador fazer cópia de segurança privada; não publicar (repositório público, obras do artista).
+- **Cópia de segurança:** `F:\Backups\pedro-pires-portfolio\assets-2026-11-29\` no disco externo Elements; 89 ficheiros com hash SHA-256 idêntico à origem (confirmado 2026-11-29). A 2026-12-02 o disco F: não estava ligado, por isso a cópia não foi reverificada. Repetir a cópia (nova pasta datada) quando os assets mudarem.
+- **Só locais (ignorados pelo Git), presentes nesta pasta a 2026-12-02:** `assets/originals/` (82 ficheiros) e `assets/artwork-sources.json` — originais privados das obras; `assets/banner-source/` (6 imagens fornecidas pelo utilizador: `1.webp` a `4.webp`, `6.webp` em uso; `5.png` substituída pelo Drácula). Recomendado ao utilizador fazer cópia de segurança privada; não publicar (repositório público, obras do artista).
 - `docs/`, `.deployment-local/` e `image.png` são locais e ignorados.
 - Email público do site: definido em `src/data/site.ts`. Não alterar conteúdo Sobre, contactos ou SEO sem pedido.
-- O portfolio profissional do utilizador é um projecto separado em `E:\Projetos\portfolio` (ver o handoff desse projecto); o estudo de caso Pedro Pires e o destaque na homepage foram actualizados lá em 2026-11-29.
+- O portfolio profissional do utilizador é um projecto separado em `E:\Backup-Tiago\Projetos\portfolio` (ver o handoff desse projecto); o estudo de caso Pedro Pires e o destaque na homepage foram actualizados lá em 2026-11-29.
 
 ## 7. Continuidade
 
-1. Ler este ficheiro e `README.md`, executar `git status -sb` e confirmar o caminho.
+1. Ler `CLAUDE.md`, este ficheiro e `README.md`, executar `git status -sb` e confirmar o caminho.
+   - Entre sessões de Claude Code o utilizador pode ter trabalhado no claude.ai com `HANDOFF_CLAUDE_CHAT.md`, aplicando alterações à mão. Ver `git log --oneline -10` e `git status`, perguntar o que foi feito e voltar a correr as quatro verificações antes de continuar.
 2. Indicar sempre o esforço estimado de cada tarefa (pedido explícito do utilizador); responder em português europeu.
 3. Trabalhar num branch novo; não fazer commit, push ou deploy sem autorização para a tarefa actual.
 4. Preservar: tiras verticais, carvão + dourado, Bebas Neue / Space Grotesk, PT/EN, acessibilidade, movimento reduzido, imagens completas na Galeria, WebP e GitHub Pages.
-5. Ideias discutidas e ainda não feitas: mais variedade no mosaico (escolha editorial do utilizador/artista); 3 tiras ou deslizamento no telemóvel; resolver `robots.txt`.
+5. Ideias discutidas e ainda não feitas: página Sobre com bio real (precisa de texto do Pedro); 3 tiras ou deslizamento no telemóvel (hoje ~65 px por tira a 375 px); mais variedade no mosaico (escolha editorial do utilizador/artista); descrição própria por página (homepage e Sobre partilham a mesma); `robots.txt` na raiz do domínio (pertence ao portfolio pessoal); remover `featuredArtworks` e o teste correspondente.
+6. Se a homepage mudar de forma visível, actualizar as capturas no portfolio pessoal (`E:\Backup-Tiago\Projetos\portfolio`): `public/images/projects/pedro-pires/`, `galeria/pedro-pires-home-*.webp` e `thumbnails/pedro-pires/`.
 
 **Próxima acção mínima:** confirmar `git status`, pedir a próxima tarefa concreta e indicar o esforço.
